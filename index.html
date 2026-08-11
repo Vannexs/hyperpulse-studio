@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyperPulse Studio — Cyberpunk Arcade & Generative Sound Sandbox</title>
+  <meta name="description" content="An interactive cyberpunk web playground featuring a neon arcade runner, Web Audio synth & step sequencer, retro pixel art studio, and cosmic particle sandbox." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Press+Start+2P&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <div class="crt-overlay" id="crtOverlay"></div>
+  
+  <div class="app-container">
+    <!-- Header Navbar -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">
+          <h1>HYPERPULSE <span class="badge">STUDIO v1.0</span></h1>
+          <p class="subtitle">CYBERPUNK ARCADE & GENERATIVE SOUND LAB</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-tab="arcade">
+          <span class="btn-icon">🎮</span> NEON RUNNER
+        </button>
+        <button class="nav-btn" data-tab="synth">
+          <span class="btn-icon">🎹</span> SYNTH & BEATS
+        </button>
+        <button class="nav-btn" data-tab="pixel">
+          <span class="btn-icon">🎨</span> PIXEL ART
+        </button>
+        <button class="nav-btn" data-tab="sandbox">
+          <span class="btn-icon">🌌</span> PARTICLE LAB
+        </button>
+      </nav>
+
+      <div class="header-controls">
+        <button class="icon-btn" id="crtToggle" title="Toggle CRT Scanlines">📺</button>
+        <button class="icon-btn" id="muteBtn" title="Toggle Audio Mute">🔊</button>
+        <div class="volume-slider-wrap">
+          <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="0.7" title="Master Volume">
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- TAB 1: NEON RUNNER ARCADE -->
+      <section class="tab-panel active" id="tab-arcade">
+        <div class="game-dashboard">
+          <div class="game-canvas-wrap">
+            <canvas id="runnerCanvas" width="960" height="540"></canvas>
+
+            <!-- Game Overlay Screens -->
+            <div class="game-overlay" id="gameStartOverlay">
+              <h2 class="neon-title">NEON GRAVITY RUNNER</h2>
+              <p class="game-instruction">Jump, flip gravity, collect energy orbs, and dodge laser barriers!</p>
+              <div class="controls-hint">
+                <span><kbd>SPACE</kbd> / <kbd>CLICK</kbd> Flip Gravity / Jump</span>
+                <span><kbd>S</kbd> Slide / Drop</span>
+                <span><kbd>P</kbd> Pause</span>
+              </div>
+              <button class="cyber-btn primary" id="startGameBtn">START MISSION 🚀</button>
+            </div>
+
+            <div class="game-overlay hidden" id="gameOverOverlay">
+              <h2 class="neon-title danger">GAME OVER</h2>
+              <div class="score-summary">
+                <p>FINAL SCORE: <span id="finalScore">0</span></p>
+                <p>HIGH SCORE: <span id="highScoreSummary">0</span></p>
+                <p>ORBS COLLECTED: <span id="orbsSummary">0</span></p>
+              </div>
+              <button class="cyber-btn primary" id="restartGameBtn">PLAY AGAIN 🔄</button>
+            </div>
+          </div>
+
+          <!-- Arcade HUD Sidebar -->
+          <div class="arcade-sidebar glass-panel">
+            <h3>SCOREBOARD</h3>
+            <div class="stat-box">
+              <span class="stat-label">CURRENT SCORE</span>
+              <span class="stat-value highlight" id="scoreDisplay">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">HIGH SCORE</span>
+              <span class="stat-value" id="highScoreDisplay">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">SPEED MULTIPLIER</span>
+              <span class="stat-value" id="speedDisplay">1.0x</span>
+            </div>
+            
+            <h3>ACTIVE POWER-UPS</h3>
+            <div class="powerup-status-list">
+              <div class="powerup-badge" id="shieldBadge"><span class="badge-icon">🛡️</span> SHIELD</div>
+              <div class="powerup-badge" id="slowmoBadge"><span class="badge-icon">⏱️</span> SLOW-MO</div>
+              <div class="powerup-badge" id="magnetBadge"><span class="badge-icon">🧲</span> MAGNET</div>
+            </div>
+
+            <div class="quick-settings">
+              <label>DIFFICULTY</label>
+              <select id="difficultySelect" class="cyber-select">
+                <option value="easy">CHILL (1.0x)</option>
+                <option value="normal" selected>CYBER (1.5x)</option>
+                <option value="hard">HYPER (2.0x)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SYNTH & STEP SEQUENCER -->
+      <section class="tab-panel" id="tab-synth">
+        <div class="synth-container glass-panel">
+          <div class="synth-header">
+            <div class="synth-title">
+              <h2>CYBERWAVE STEP SEQUENCER</h2>
+              <span class="subtitle">REALTIME WEB AUDIO GENERATOR</span>
+            </div>
+            <div class="synth-toolbar">
+              <button class="cyber-btn" id="playSequencerBtn">▶ PLAY BEAT</button>
+              <button class="cyber-btn secondary" id="clearSequencerBtn">🧹 CLEAR</button>
+              <button class="cyber-btn secondary" id="randomizeBtn">🎲 RANDOMIZE</button>
+              <div class="bpm-control">
+                <label>BPM: <span id="bpmVal">124</span></label>
+                <input type="range" id="bpmSlider" min="60" max="180" value="124">
+              </div>
+            </div>
+          </div>
+
+          <!-- Sequencer Grid -->
+          <div class="sequencer-grid" id="sequencerGrid">
+            <!-- Dynamically populated 16-step grid for 5 tracks -->
+          </div>
+
+          <!-- Synth Keyboard & Oscillators -->
+          <div class="synth-bottom-deck">
+            <div class="synth-controls">
+              <h3>SYNTH ENGINE</h3>
+              <div class="control-group">
+                <label>WAVEFORM</label>
+                <select id="waveSelect" class="cyber-select">
+                  <option value="sawtooth">SAW</option>
+                  <option value="square">SQUARE</option>
+                  <option value="sine">SINE</option>
+                  <option value="triangle">TRIANGLE</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label>ATTACK</label>
+                <input type="range" id="envAttack" min="0.01" max="0.5" step="0.01" value="0.05">
+              </div>
+              <div class="control-group">
+                <label>DECAY</label>
+                <input type="range" id="envDecay" min="0.05" max="1.5" step="0.05" value="0.3">
+              </div>
+            </div>
+
+            <!-- Audio Spectrum Visualizer -->
+            <div class="visualizer-wrap">
+              <h3>AUDIO SPECTRUM</h3>
+              <canvas id="visualizerCanvas" width="400" height="120"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PIXEL ART STUDIO -->
+      <section class="tab-panel" id="tab-pixel">
+        <div class="pixel-studio-container glass-panel">
+          <div class="pixel-toolbar">
+            <div class="tool-group">
+              <button class="tool-btn active" data-tool="pencil" title="Pencil">✏️</button>
+              <button class="tool-btn" data-tool="fill" title="Bucket Fill">🪣</button>
+              <button class="tool-btn" data-tool="eraser" title="Eraser">🧹</button>
+              <button class="tool-btn" data-tool="eyedropper" title="Eyedropper">🧪</button>
+            </div>
+            <div class="color-picker-wrap">
+              <input type="color" id="pixelColor" value="#00f3ff">
+              <div class="palette-swatches" id="paletteSwatches"></div>
+            </div>
+            <div class="tool-group">
+              <button class="cyber-btn secondary" id="clearPixelBtn">CLEAR</button>
+              <button class="cyber-btn secondary" id="gridSizeBtn">GRID: 16x16</button>
+              <button class="cyber-btn primary" id="exportPixelBtn">📥 DOWNLOAD PNG</button>
+            </div>
+          </div>
+
+          <div class="pixel-workspace">
+            <div class="pixel-canvas-wrap">
+              <canvas id="pixelCanvas" width="480" height="480"></canvas>
+            </div>
+            <div class="sprite-gallery">
+              <h3>PRESET SPRITES</h3>
+              <div class="preset-list" id="presetList">
+                <button class="preset-card" data-preset="spacecraft">🚀 Spacecraft</button>
+                <button class="preset-card" data-preset="alien">👾 Retro Alien</button>
+                <button class="preset-card" data-preset="potion">🧪 Cyber Potion</button>
+                <button class="preset-card" data-preset="heart">❤️ Neon Heart</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PARTICLE LAB SANDBOX -->
+      <section class="tab-panel" id="tab-sandbox">
+        <div class="sandbox-container">
+          <canvas id="particleCanvas" width="960" height="540"></canvas>
+          <div class="sandbox-overlay glass-panel">
+            <h3>PARTICLE LAB CONTROLS</h3>
+            <p>Click/Drag on canvas to launch gravity attractors!</p>
+            <div class="control-grid">
+              <div class="control-item">
+                <label>PRESETS</label>
+                <select id="particlePresetSelect" class="cyber-select">
+                  <option value="cyber">CYBER DUST</option>
+                  <option value="supernova">SUPERNOVA</option>
+                  <option value="vortex">BLACK HOLE VORTEX</option>
+                  <option value="matrix">MATRIX RAIN</option>
+                </select>
+              </div>
+              <div class="control-item">
+                <label>PARTICLE COUNT</label>
+                <input type="range" id="particleCountSlider" min="200" max="3000" step="100" value="1200">
+              </div>
+              <div class="control-item">
+                <label>GRAVITY FORCE</label>
+                <input type="range" id="gravitySlider" min="-2" max="2" step="0.1" value="0.5">
+              </div>
+              <div class="control-item buttons">
+                <button class="cyber-btn secondary" id="resetParticlesBtn">RESET</button>
+                <button class="cyber-btn primary" id="burstParticlesBtn">💥 EXPLODE</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>Built with ❤️ for GitHub • <a href="https://github.com/Vannexs/hyperpulse-studio" target="_blank" rel="noopener">Vannexs / hyperpulse-studio</a></span>
+      <span class="status-indicator"><span class="dot online"></span> SYSTEM READY</span>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
